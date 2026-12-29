@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoForm Dashboard — Vận hành điền biểu mẫu</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon">AF</div>
+        <div>
+          <h1>AutoForm Dashboard</h1>
+          <span>Vận hành trực quan cho D:\form</span>
+        </div>
+      </div>
+
+      <div class="context-selectors">
+        <div class="ctx-field">
+          <label for="ctxSchema">Form (Schema):</label>
+          <select id="ctxSchema"></select>
+        </div>
+        <div class="ctx-field">
+          <label for="ctxData">Dữ liệu:</label>
+          <select id="ctxData"></select>
+        </div>
+        <div class="ctx-field" id="ctxSheetWrap" style="display:none;">
+          <label for="ctxSheet">Sheet:</label>
+          <select id="ctxSheet"></select>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="livePill" class="live-pill" title="Chuyển sang tab Giám sát">
+          <span class="dot"></span>
+          <span id="livePillText">Sẵn sàng</span>
+        </div>
+        <button id="btnRefreshAll" class="btn btn-sm" title="Tải lại danh sách file">Làm mới</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- NAVIGATION TABS -->
+  <nav class="tabs-wrap">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="setup"><span class="step-num">1</span>Form &amp; Dữ liệu</button>
+      <button class="tab-btn" data-tab="map"><span class="step-num">2</span>Ghép cột trực quan</button>
+      <button class="tab-btn" data-tab="run"><span class="step-num">3</span>Cấu hình &amp; Chạy</button>
+      <button class="tab-btn" data-tab="monitor"><span class="step-num">4</span>Giám sát &amp; Kết quả</button>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- ==================== ACTIVE PROJECTS PANEL ==================== -->
+    <section id="projectsPanel" class="card projects-panel">
+      <div class="card-header" style="margin-bottom:10px;">
+        <div>
+          <h2 class="card-title">Các dự án đang chạy &amp; theo dõi</h2>
+          <p class="card-subtitle">Bấm vào bất kỳ dự án nào để xem tiến độ, hoặc bấm <strong>Mở form ↗</strong> để xem trực tiếp biểu mẫu gốc.</p>
+        </div>
+        <div class="btn-group">
+          <span id="projectsCountBadge" class="badge badge-blue">0 dự án</span>
+          <select id="projectsFilter" style="width:auto; padding:5px 9px; font-size:12.5px;">
+            <option value="ALL">Tất cả dự án</option>
+            <option value="ACTIVE">Đang chạy / đang dở / có lỗi</option>
+            <option value="COMPLETED">Đã hoàn tất</option>
+          </select>
+          <button id="btnToggleProjects" class="btn btn-sm">Thu gọn</button>
+        </div>
+      </div>
+      <div id="projectsGrid" class="projects-grid">
+        <div class="empty-state">Đang tải danh sách dự án...</div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: FORM & DATA ==================== -->
+    <section id="tab-setup" class="tab-panel active">
+      <div class="grid-2">
+        <!-- Scan Form -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Quét biểu mẫu mới</h2>
+                <p class="card-subtitle">Dán link Google Form (tự đổi <code>/edit</code> → <code>/viewform</code>) hoặc biểu mẫu web bất kỳ.</p>
+              </div>
+            </div>
+            <div class="field-group">
+              <label for="scanUrl">Đường dẫn (URL) biểu mẫu</label>
+              <input id="scanUrl" type="url" placeholder="https://docs.google.com/forms/d/.../viewform" />
+            </div>
+            <div class="form-row">
+              <div class="field-group">
+                <label for="scanName">Tên file schema lưu trong <code>schemas\</code></label>
+                <input id="scanName" type="text" placeholder="vd: khao_sat_q4 (tự thêm .json)" />
+              </div>
+              <div class="field-group">
+                <label for="scanSettle">Chờ trang render (ms)</label>
+                <input id="scanSettle" type="number" value="1500" min="0" max="15000" step="250" />
+              </div>
+            </div>
+            <div class="btn-group" style="justify-content:space-between; margin-top:4px;">
+              <label class="check-row">
+                <input id="scanHeaded" type="checkbox" />
+                Hiện cửa sổ trình duyệt khi quét
+              </label>
+              <button id="btnScan" class="btn btn-primary">Quét form ngay</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Biểu mẫu đã quét (<code>schemas\</code>)</h2>
+                <p class="card-subtitle">Bấm chọn biểu mẫu bạn muốn vận hành.</p>
+              </div>
+              <span id="schemaCountBadge" class="badge badge-gray">0 form</span>
+            </div>
+            <div id="schemaList" class="item-list"></div>
+          </div>
+        </div>
+
+        <!-- Upload & Data Files -->
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Tải lên tệp dữ liệu (<code>data\</code>)</h2>
+                <p class="card-subtitle">Hỗ trợ <code>.csv</code>, <code>.xlsx</code>, <code>.json</code>. Hoặc chép trực tiếp vào thư mục <code>D:\form\data\</code>.</p>
+              </div>
+            </div>
+            <div id="dropzone" class="dropzone">
+              <strong>Kéo thả tệp vào đây hoặc bấm để chọn tệp</strong>
+              <span class="hint">Định dạng .csv, .xlsx, .json (UTF-8 tiếng Việt tự nhận diện)</span>
+              <input id="fileInput" type="file" accept=".csv,.xlsx,.xlsm,.xls,.json,.tsv" style="display:none;" />
+            </div>
+            <label class="check-row">
+              <input id="uploadOverwrite" type="checkbox" />
+              Ghi đè nếu trùng tên (mặc định sẽ tạo bản mới có hậu tố <code>_2</code>)
+            </label>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Tệp dữ liệu hiện có</h2>
+                <p class="card-subtitle">Bấm chọn tệp dữ liệu đi kèm biểu mẫu.</p>
+              </div>
+              <span id="dataCountBadge" class="badge badge-gray">0 tệp</span>
+            </div>
+            <div id="dataList" class="item-list"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Data Preview -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Xem trước dữ liệu đang chọn</h2>
+            <p id="previewSubtitle" class="card-subtitle">Chọn một tệp dữ liệu để xem nội dung.</p>
+          </div>
+          <button id="btnGoMap" class="btn btn-primary">Tiếp sang Bước 2: Ghép cột →</button>
+        </div>
+        <div id="dataPreviewWrap" class="table-wrap">
+          <div class="empty-state">Chưa chọn tệp dữ liệu.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: VISUAL MAPPER ==================== -->
+    <section id="tab-map" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Ghép cột dữ liệu ↔ câu hỏi biểu mẫu</h2>
+            <p id="mapSubtitle" class="card-subtitle">Chọn cột tương ứng hoặc nhập hằng số cố định cho từng câu hỏi.</p>
+          </div>
+          <div class="btn-group">
+            <label class="hint" for="mapThreshold">Ngưỡng tự ghép:</label>
+            <input id="mapThreshold" type="number" value="60" min="0" max="100" style="width:70px;" />
+            <button id="btnAutoMap" class="btn">Tự ghép lại</button>
+            <button id="btnValidateMap" class="btn">Kiểm tra dữ liệu</button>
+            <button id="btnSaveMap" class="btn btn-primary">Lưu ánh xạ</button>
+          </div>
+        </div>
+
+        <div id="mapUnsavedAlert" class="alert alert-warn" style="display:none;">
+          Bạn có thay đổi ánh xạ chưa lưu. Hãy bấm <strong>Lưu ánh xạ</strong> trước khi sang bước chạy.
+        </div>
+
+        <div id="mapTableWrap" class="table-wrap">
+          <div class="empty-state">Chọn Schema và Dữ liệu ở thanh trên cùng để bắt đầu ghép cột.</div>
+        </div>
+
+        <div class="btn-group" style="justify-content:flex-end; margin-top:14px;">
+          <button id="btnGoRun" class="btn btn-primary">Tiếp sang Bước 3: Cấu hình &amp; Chạy →</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Kết quả kiểm tra dữ liệu</h2>
+            <p class="card-subtitle">Lỗi đỏ sẽ chặn gửi thật (trừ khi bật bỏ qua); cảnh báo vàng chỉ nhắc kiểm tra.</p>
+          </div>
+          <div id="issuesSummary" class="btn-group"></div>
+        </div>
+        <div id="issuesWrap" class="table-wrap">
+          <div class="empty-state">Bấm "Kiểm tra dữ liệu" hoặc chọn cặp form/dữ liệu để kiểm tra.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CONFIG & RUN ==================== -->
+    <section id="tab-run" class="tab-panel">
+      <div class="grid-run">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Thiết lập tốc độ &amp; giãn cách</h2>
+              <p class="card-subtitle">Cấu hình tương đương đầy đủ các cờ của <code>main.py run</code>.</p>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field-group">
+              <label for="runMode">Chế độ giãn cách</label>
+              <select id="runMode">
+                <option value="jitter" selected>Ngẫu nhiên chuẩn (jitter — khuyên dùng)</option>
+                <option value="fixed">Cố định (fixed)</option>
+                <option value="window">Theo khung giờ (window + jitter)</option>
+              </select>
+            </div>
+            <div class="field-group" id="fixedDelayWrap" style="display:none;">
+              <label for="runDelay">Nghỉ cố định (giây)</label>
+              <input id="runDelay" type="number" value="60" min="0" />
+            </div>
+            <div class="field-group" id="jitterMinWrap">
+              <label for="runDelayMin">Nghỉ tối thiểu (giây)</label>
+              <input id="runDelayMin" type="number" value="45" min="0" />
+            </div>
+            <div class="field-group" id="jitterMaxWrap">
+              <label for="runDelayMax">Nghỉ tối đa (giây)</label>
+              <input id="runDelayMax" type="number" value="180" min="0" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="field-group">
+              <label for="runWindow">Khung giờ hoạt động (tùy chọn, dạng HH:MM-HH:MM)</label>
+              <input id="runWindow" type="text" placeholder="vd: 08:00-22:00 (để trống nếu chạy mọi lúc)" />
+            </div>
+            <div class="field-group">
+              <label for="runStartRow">Bắt đầu từ dòng dữ liệu số</label>
+              <input id="runStartRow" type="number" value="1" min="1" />
+            </div>
+            <div class="field-group">
+              <label for="runLimit">Giới hạn số dòng chạy (để trống = tất cả)</label>
+              <input id="runLimit" type="number" placeholder="Tất cả dòng chưa xong" min="1" />
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top:6px;">
+            <label class="check-row">
+              <input id="runHeadless" type="checkbox" checked />
+              Chạy ẩn trình duyệt (headless)
+            </label>
+            <label class="check-row">
+              <input id="runRetryFailed" type="checkbox" />
+              Chạy lại cả các dòng FAILED
+            </label>
+            <label class="check-row">
+              <input id="runForce" type="checkbox" />
+              Bỏ qua lỗi kiểm tra dữ liệu (--force)
+            </label>
+          </div>
+
+          <details style="margin-top:12px;">
+            <summary>Tùy chọn nâng cao (tốc độ gõ, retry, trình duyệt)</summary>
+            <div class="form-row">
+              <div class="field-group">
+                <label for="runTypeMin">Độ trễ gõ tối thiểu (ms/ký tự)</label>
+                <input id="runTypeMin" type="number" value="20" min="0" />
+              </div>
+              <div class="field-group">
+                <label for="runTypeMax">Độ trễ gõ tối đa (ms/ký tự)</label>
+                <input id="runTypeMax" type="number" value="80" min="0" />
+              </div>
+              <div class="field-group">
+                <label for="runRetries">Số lần thử lại lỗi mạng</label>
+                <input id="runRetries" type="number" value="3" min="0" max="10" />
+              </div>
+              <div class="field-group">
+                <label for="runChannel">Trình duyệt</label>
+                <select id="runChannel">
+                  <option value="">Chromium mặc định của Playwright</option>
+                  <option value="chrome">Google Chrome cài sẵn trên máy</option>
+                </select>
+              </div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Preview & Launch -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Dự toán &amp; Khởi chạy</h2>
+              <p class="card-subtitle">Tự động kiểm tra số dòng chưa gửi và thời gian dự kiến.</p>
+            </div>
+            <button id="btnRefreshPreview" class="btn btn-sm">Tính lại</button>
+          </div>
+
+          <div id="runPreviewBox">
+            <div class="empty-state">Đang tải thông tin dự toán...</div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+            <button id="btnDryRun" class="btn btn-warning btn-lg">
+              Chạy THỬ (Dry-run — không bấm Gửi)
+            </button>
+            <button id="btnRealRun" class="btn btn-success btn-lg">
+              Chạy THẬT (Gửi biểu mẫu)
+            </button>
+          </div>
+          <p class="hint" style="margin-top:10px;">
+            Mẹo: Nên chạy thử 1 dòng (Dry-run) và kiểm tra ảnh chụp trang cuối ở Bước 4 trước khi gửi thật.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MONITOR & STATE ==================== -->
+    <section id="tab-monitor" class="tab-panel">
+      <!-- Live Dashboard -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="monTitle">Trạng thái tiến trình</h2>
+            <p class="card-subtitle" id="monSub">Chưa có phiên chạy nào trong lúc này.</p>
+          </div>
+          <div class="btn-group">
+            <a id="btnOpenActiveForm" class="btn" href="#" target="_blank" rel="noopener noreferrer" style="display:none;">Mở form gốc ↗</a>
+            <button id="btnStopJob" class="btn btn-danger" disabled>Dừng an toàn</button>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Tiến độ phiên hiện tại</div>
+            <div class="stat-val" id="statProgress">0 / 0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Thành công</div>
+            <div class="stat-val" style="color:var(--success);" id="statSuccess">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Thất bại</div>
+            <div class="stat-val" style="color:var(--danger);" id="statFailed">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Đếm ngược / Ước tính còn</div>
+            <div class="stat-val mono" id="statCountdown">--:--</div>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:600;">
+          <span id="monPhase">Sẵn sàng</span>
+          <span id="monElapsed" class="mono" style="color:var(--text-muted);">Đã chạy: 00:00</span>
+        </div>
+        <div class="progress-track">
+          <div id="monProgressBar" class="progress-fill"></div>
+        </div>
+
+        <div id="monConsole" class="console-box mono">
+          <div class="log-line"><span class="log-time">--:--:--</span><span>Nhật ký chạy sẽ hiển thị trực tiếp tại đây...</span></div>
+        </div>
+
+        <div id="recentShotsWrap" style="margin-top:16px; display:none;">
+          <h3 style="margin:0 0 8px; font-size:14px;">Ảnh chụp mới trong phiên chạy này</h3>
+          <div id="recentShotsGrid" class="shots-grid"></div>
+        </div>
+      </div>
+
+      <!-- State per row -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Trạng thái từng dòng dữ liệu</h2>
+            <p id="stateSubtitle" class="card-subtitle">Lưu tự động trong <code>state\</code> để dừng và chạy tiếp không bị trùng.</p>
+          </div>
+          <div class="btn-group">
+            <select id="stateFilter" style="width:auto;">
+              <option value="ALL">Tất cả trạng thái</option>
+              <option value="PENDING">Chờ chạy (PENDING)</option>
+              <option value="SUCCESS">Thành công (SUCCESS)</option>
+              <option value="FAILED">Thất bại (FAILED)</option>
+            </select>
+            <button id="btnReloadState" class="btn btn-sm">Tải lại</button>
+            <button id="btnQuickRetryFailed" class="btn btn-warning btn-sm">Chạy lại dòng FAILED</button>
+            <button id="btnResetState" class="btn btn-danger btn-sm">Reset trạng thái</button>
+          </div>
+        </div>
+
+        <div id="stateCountsBar" class="btn-group" style="margin-bottom:12px;"></div>
+
+        <div id="stateTableWrap" class="table-wrap">
+          <div class="empty-state">Chọn một Schema để xem trạng thái các dòng.</div>
+        </div>
+      </div>
+
+      <!-- Screenshots Gallery -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Thư viện ảnh chụp (<code>screenshots\</code>)</h2>
+            <p class="card-subtitle">Ảnh dry-run và ảnh chụp khi gặp lỗi. Bấm vào ảnh để phóng to.</p>
+          </div>
+          <button id="btnReloadShots" class="btn btn-sm">Tải lại ảnh</button>
+        </div>
+        <div id="allShotsGrid" class="shots-grid">
+          <div class="empty-state">Chưa có ảnh chụp nào.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL XÁC NHẬN CHẠY THẬT -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Xác nhận GỬI THẬT biểu mẫu</h3>
+        <button class="btn btn-sm" onclick="closeModal('confirmModal')">✕</button>
+      </div>
+      <div id="confirmBody"></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('confirmModal')">Hủy bỏ</button>
+        <button id="btnConfirmRealRun" class="btn btn-success">Xác nhận bắt đầu gửi thật</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL SỬA NHANH 1 DÒNG DỮ LIỆU -->
+  <div id="editRowModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('editRowModal')">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="editRowTitle">Sửa dữ liệu dòng</h3>
+        <button class="btn btn-sm" onclick="closeModal('editRowModal')">✕</button>
+      </div>
+      <div class="alert alert-info" style="margin-bottom:12px;">
+        Thay đổi sẽ được lưu trực tiếp vào tệp dữ liệu hiện tại (hỗ trợ <code>.csv</code>, <code>.xlsx</code>, <code>.json</code>). Nếu dòng này từng báo <strong>FAILED</strong>, hệ thống sẽ tự nhận diện là dữ liệu mới để chạy lại.
+      </div>
+      <div id="editRowFields" class="edit-row-grid"></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('editRowModal')">Hủy bỏ</button>
+        <button id="btnSaveEditRow" class="btn btn-primary">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN XÓA DỰ ÁN KHỎI DASHBOARD -->
+  <div id="deleteProjectModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('deleteProjectModal')">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Xóa dự án khỏi Dashboard</h3>
+        <button class="btn btn-sm" onclick="closeModal('deleteProjectModal')">✕</button>
+      </div>
+      <div id="deleteProjectBody"></div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('deleteProjectModal')">Hủy bỏ</button>
+        <button id="btnConfirmDeleteProject" class="btn btn-danger">Xác nhận xóa khỏi Dashboard</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL LIGHTBOX XEM ẢNH -->
+  <div id="lightboxModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('lightboxModal')">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3 id="lightboxTitle">Ảnh chụp màn hình</h3>
+        <div class="btn-group">
+          <a id="lightboxDownload" class="btn btn-sm" href="#" target="_blank">Mở tab mới</a>
+          <button class="btn btn-sm" onclick="closeModal('lightboxModal')">Đóng</button>
+        </div>
+      </div>
+      <img id="lightboxImg" class="lightbox-img" src="" alt="Screenshot" />
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Demo Form</title></head>
+<body>
+<form>
+  <label for="n">Họ và tên *</label><input id="n" name="fullname" required>
+  <div><label>Email<input type="email" name="mail" placeholder="you@example.com"></label></div>
+  <input name="phone" placeholder="Số điện thoại" aria-label="Số điện thoại">
+  <input name="hp" style="display:none" value="">
+  <label for="g">Giới tính</label>
+  <select id="g" name="gender"><option value="">Chọn</option><option>Nam</option><option>Nữ</option></select>
+  <fieldset><legend>Bạn thích môn nào? *</legend>
+    <label><input type="checkbox" name="hobby" value="a"> Bóng đá</label>
+    <label><input type="checkbox" name="hobby" value="b"> Đọc sách</label>
+  </fieldset>
+  <fieldset><legend>Hình thức</legend>
+    <label><input type="radio" name="mode" value="on"> Online</label>
+    <label><input type="radio" name="mode" value="off"> Offline</label>
+  </fieldset>
+  <label for="m">Ghi chú</label><textarea id="m"></textarea>
+  <label><input type="checkbox" name="agree"> Tôi đồng ý điều khoản</label>
+
+  <div role="listitem"><div role="heading">Mức độ hài lòng *</div>
+    <div role="radiogroup" aria-labelledby="h1">
+      <label><div role="radio" aria-label="Tốt" data-value="Tốt"></div> Tốt</label>
+      <label><div role="radio" aria-label="Khá" data-value="Khá"></div> Khá</label>
+    </div></div>
+  <div role="listitem"><div role="heading" id="h2">Thành phố</div>
+    <div role="listbox" aria-labelledby="h2"><div role="option" data-value="">Chọn</div>
+      <div role="option" data-value="Hà Nội">Hà Nội</div><div role="option" data-value="TP HCM">TP HCM</div></div></div>
+  <div role="listitem"><div role="heading">Nhận xét thêm</div><div contenteditable="true"></div></div>
+
+  <button type="button">Quay lại</button><button type="button">Tiếp theo</button>
+  <div role="button">Gửi</div>
+</form></body></html>

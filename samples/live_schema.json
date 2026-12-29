@@ -1,0 +1,230 @@
+{
+  "version": 1,
+  "url": "file:///D:/FORM/samples/live_form.html",
+  "title": "Live Form",
+  "platform": "generic",
+  "scanned_at": "2026-11-16T06:45:29+00:00",
+  "page_count_hint": "multi-page",
+  "fields": [
+    {
+      "key": "ho_va_ten",
+      "type": "text",
+      "label": "Họ và tên",
+      "selector": "#n",
+      "input_type": "text",
+      "name": "fullname",
+      "id": "n",
+      "placeholder": "",
+      "aria_label": "",
+      "description": "",
+      "required": true,
+      "multiple": false,
+      "options": [],
+      "frame_url": "",
+      "page_index": 0,
+      "visible": true
+    },
+    {
+      "key": "email",
+      "type": "email",
+      "label": "Email",
+      "selector": "#e",
+      "input_type": "email",
+      "name": "email",
+      "id": "e",
+      "placeholder": "",
+      "aria_label": "",
+      "description": "",
+      "required": true,
+      "multiple": false,
+      "options": [],
+      "frame_url": "",
+      "page_index": 0,
+      "visible": true
+    },
+    {
+      "key": "gioi_tinh",
+      "type": "select",
+      "label": "Giới tính",
+      "selector": "#g",
+      "input_type": "select",
+      "name": "",
+      "id": "g",
+      "placeholder": "",
+      "aria_label": "",
+      "description": "",
+      "required": false,
+      "multiple": false,
+      "options": [
+        {
+          "label": "Nam",
+          "value": "Nam",
+          "selector": "",
+          "checked": false,
+          "is_other": false
+        },
+        {
+          "label": "Nữ",
+          "value": "Nữ",
+          "selector": "",
+          "checked": false,
+          "is_other": false
+        }
+      ],
+      "frame_url": "",
+      "page_index": 0,
+      "visible": true
+    },
+    {
+      "key": "muc_do_hai_long",
+      "type": "radio",
+      "label": "Mức độ hài lòng",
+      "selector": "#rg",
+      "input_type": "radio",
+      "name": "",
+      "id": "",
+      "placeholder": "",
+      "aria_label": "",
+      "description": "",
+      "required": true,
+      "multiple": false,
+      "options": [
+        {
+          "label": "Tốt",
+          "value": "Tốt",
+          "selector": "#rg > label:nth-of-type(1) > div",
+          "checked": false,
+          "is_other": false
+        },
+        {
+          "label": "Khá",
+          "value": "Khá",
+          "selector": "#rg > label:nth-of-type(2) > div",
+          "checked": false,
+          "is_other": false
+        }
+      ],
+      "frame_url": "",
+      "page_index": 0,
+      "visible": true
+    },
+    {
+      "key": "thanh_pho",
+      "type": "dropdown",
+      "label": "Thành phố",
+      "selector": "#lb",
+      "input_type": "listbox",
+      "name": "",
+      "id": "lb",
+      "placeholder": "",
+      "aria_label": "",
+      "description": "",
+      "required": false,
+      "multiple": false,
+      "options": [
+        {
+          "label": "Hà Nội",
+          "value": "Hà Nội",
+          "selector": "#pop > div:nth-of-type(1)",
+          "checked": false,
+          "is_other": false
+        },
+        {
+          "label": "TP HCM",
+          "value": "TP HCM",
+          "selector": "#pop > div:nth-of-type(2)",
+          "checked": false,
+          "is_other": false
+        }
+      ],
+      "frame_url": "",
+      "page_index": 0,
+      "visible": true
+    },
+    {
+      "key": "so_thich",
+      "type": "checkbox_group",
+      "label": "Sở thích",
+      "selector": "input[type=\"checkbox\"][name=\"h\"]",
+      "input_type": "checkbox",
+      "name": "h",
+      "id": "",
+      "placeholder": "",
+      "aria_label": "",
+      "description": "",
+      "required": false,
+      "multiple": true,
+      "options": [
+        {
+          "label": "Bóng đá",
+          "value": "a",
+          "selector": "#p1 > fieldset > label:nth-of-type(1) > input",
+          "checked": false,
+          "is_other": false
+        },
+        {
+          "label": "Đọc sách",
+          "value": "b",
+          "selector": "#p1 > fieldset > label:nth-of-type(2) > input",
+          "checked": false,
+          "is_other": false
+        }
+      ],
+      "frame_url": "",
+      "page_index": 0,
+      "visible": true
+    }
+  ],
+  "navigation": [
+    {
+      "kind": "next",
+      "text": "Tiếp theo",
+      "selector": "#nx",
+      "frame_url": ""
+    }
+  ],
+  "mapping": {
+    "ho_va_ten": {
+      "column": "Họ tên",
+      "constant": null,
+      "score": 100.0,
+      "suggestion": null,
+      "source": "auto"
+    },
+    "email": {
+      "column": "Email",
+      "constant": null,
+      "score": 100.0,
+      "suggestion": null,
+      "source": "auto"
+    },
+    "gioi_tinh": {
+      "column": "Giới tính",
+      "constant": null,
+      "score": 100.0,
+      "suggestion": null,
+      "source": "auto"
+    },
+    "muc_do_hai_long": {
+      "column": "Mức độ hài lòng",
+      "constant": null,
+      "score": 100.0,
+      "suggestion": null,
+      "source": "auto"
+    },
+    "thanh_pho": {
+      "column": "Thành phố",
+      "constant": null,
+      "score": 100.0,
+      "suggestion": null,
+      "source": "auto"
+    },
+    "so_thich": {
+      "column": "Sở thích",
+      "constant": null,
+      "score": 100.0,
+      "suggestion": null,
+      "source": "auto"
+    }
+  }
+}

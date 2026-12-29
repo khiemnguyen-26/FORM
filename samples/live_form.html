@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><title>Live Form</title>
+<style>.pg{display:none}.pg.on{display:block}[role=radio]{display:inline-block;width:14px;height:14px;border:1px solid #333;border-radius:50%}
+[role=radio][aria-checked=true]{background:#333}.pop{display:none;border:1px solid #999}.pop.open{display:block}div[role=option]{padding:4px;cursor:pointer}</style></head>
+<body><h2>Khảo sát</h2><div id="err" role="alert"></div>
+<div id="p1" class="pg on">
+  <label for="n">Họ và tên *</label><input id="n" name="fullname" required><br>
+  <label for="e">Email *</label><input id="e" type="email" name="email" required><br>
+  <label for="g">Giới tính</label><select id="g"><option value="">Chọn</option><option>Nam</option><option>Nữ</option></select><br>
+  <div role="listitem"><div role="heading">Mức độ hài lòng *</div>
+    <div role="radiogroup" id="rg"><label><div role="radio" aria-checked="false" data-value="Tốt"></div> Tốt</label>
+    <label><div role="radio" aria-checked="false" data-value="Khá"></div> Khá</label></div></div>
+  <div role="listitem"><div role="heading" id="hc">Thành phố</div>
+    <div role="listbox" id="lb" aria-labelledby="hc" tabindex="0">Chọn</div>
+    <div class="pop" id="pop"><div role="option" data-value="Hà Nội">Hà Nội</div><div role="option" data-value="TP HCM">TP HCM</div></div></div>
+  <fieldset><legend>Sở thích</legend><label><input type="checkbox" name="h" value="a"> Bóng đá</label>
+  <label><input type="checkbox" name="h" value="b"> Đọc sách</label></fieldset>
+  <button type="button" id="nx">Tiếp theo</button>
+</div>
+<div id="p2" class="pg">
+  <label for="m">Ghi chú</label><textarea id="m"></textarea><br>
+  <label><input type="checkbox" id="ag"> Tôi đồng ý điều khoản</label><br>
+  <button type="button" id="bk">Quay lại</button><button type="button" id="sb">Gửi</button>
+</div>
+<div id="done" class="pg"><h3>Cảm ơn bạn! Câu trả lời đã được ghi lại.</h3></div>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('[role=radio]').forEach(r=>r.onclick=()=>{document.querySelectorAll('[role=radio]').forEach(x=>x.setAttribute('aria-checked','false'));r.setAttribute('aria-checked','true')});
+$('lb').onclick=()=>$('pop').classList.toggle('open');
+document.querySelectorAll('div[role=option]').forEach(o=>o.onclick=()=>{$('lb').textContent=o.dataset.value;$('pop').classList.remove('open')});
+const show=id=>{document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));$(id).classList.add('on')};
+$('nx').onclick=()=>{ if(!$('n').value||!$('e').value||!document.querySelector('[role=radio][aria-checked=true]')){$('err').textContent='Thiếu trường bắt buộc';return}
+  $('err').textContent='';window.__p1={n:$('n').value,e:$('e').value,g:$('g').value,rg:document.querySelector('[role=radio][aria-checked=true]').dataset.value,lb:$('lb').textContent,h:[...document.querySelectorAll('[name=h]:checked')].map(x=>x.value)};show('p2')};
+$('bk').onclick=()=>show('p1');
+$('sb').onclick=()=>{ if(!$('ag').checked){$('err').textContent='Phải đồng ý';return}
+  window.__result=Object.assign({m:$('m').value},window.__p1);console.log('RESULT '+JSON.stringify(window.__result));show('done')};
+</script></body></html>
